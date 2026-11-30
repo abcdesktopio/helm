@@ -39,6 +39,11 @@ spec:
         - name: prepare-config
           image: {{ .Values.mongo.image.repository }}:{{ .Values.mongo.image.tag }}
           imagePullPolicy: {{ .Values.mongo.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsGroup: 999
+            runAsNonRoot: true
+            runAsUser: 999
           resources:
             limits:
               cpu: 500m
@@ -68,6 +73,11 @@ spec:
       - name: mongodb
         image: {{ .Values.mongo.image.repository }}:{{ .Values.mongo.image.tag }}
         imagePullPolicy: {{ .Values.mongo.image.pullPolicy }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 999
+          runAsNonRoot: true
+          runAsUser: 999
         # DO NOT use `command`, keep docker-entrypoint.sh
         args: ["--config=/etc/mongodb/mongod.conf"]
         ports:

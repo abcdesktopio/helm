@@ -25,6 +25,11 @@ spec:
       - name: memcached
         imagePullPolicy: Always
         image: {{ .Values.memcached.image }}:{{ .Values.memcached.tag }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 11211
+          runAsNonRoot: true
+          runAsUser: 11211
         resources:
           limits:
             cpu: {{ .Values.memcached.resources.limits.cpu }}
@@ -38,3 +43,5 @@ spec:
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      securityContext:
+        fsGroup: 11211

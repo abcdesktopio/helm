@@ -11,7 +11,7 @@ imagePullSecrets: []
 
 console:
   image: ghcr.io/abcdesktopio/console
-  tag: 4.4
+  tag: 4.5
   replicaCount: 1
   automountServiceAccountToken: false
   resources:
@@ -24,7 +24,7 @@ console:
 
 memcached:
   image: ghcr.io/abcdesktopio/oc.memcached
-  tag: 4.4
+  tag: 4.5
   replicaCount: 1
   automountServiceAccountToken: false
   resources:
@@ -43,7 +43,7 @@ mongo:
   enabled: true
   keysgenerator:
     image: ghcr.io/abcdesktopio/keysgenerator
-    tag: 4.4
+    tag: 4.5
     mongodkeylength: 756
   # data:
   #   initContainerScriptPath: "data/mongo/init-container.sh"
@@ -51,7 +51,7 @@ mongo:
   #   initScriptPath: "data/mongo/docker-entrypoint-initdb.d/init.js"
   image:
     repository: ghcr.io/abcdesktopio/mongo
-    tag: "safe8.0"
+    tag: "safe8.2"
     pullPolicy: Always
   replicaCount: 1
   automountServiceAccountToken: false
@@ -75,7 +75,7 @@ mongo:
 
 website:
   image: ghcr.io/abcdesktopio/oc.nginx
-  tag: 4.4.1
+  tag: 4.5
   replicaCount: 1
   automountServiceAccountToken: false
   resources:
@@ -95,8 +95,8 @@ website:
 
 openldap:
   enabled: true
-  image: ghcr.io/abcdesktopio/docker-test-openldap
-  tag: 4.4
+  image: ghcr.io/abcdesktopio/kube-test-openldap
+  tag: 4.5
   replicaCount: 1
   automountServiceAccountToken: false
   resources:
@@ -109,7 +109,7 @@ openldap:
 
 pyos:
   image: ghcr.io/abcdesktopio/pyos
-  tag: 4.4.1.alpine_latest
+  tag: 4.5.alpine_latest
   replicaCount: 1
   resources:
     limits:
@@ -128,7 +128,7 @@ pyos:
 
 router:
   image: ghcr.io/abcdesktopio/route
-  tag: 4.4
+  tag: 4.5
   # nodePort: 30443  # or leave empty/null to disable
   replicaCount: 1
   automountServiceAccountToken: false
@@ -149,7 +149,7 @@ router:
 
 speedtest:
   image: ghcr.io/abcdesktopio/oc.speedtest
-  tag: 4.4
+  tag: 4.5
   replicaCount: 1
   automountServiceAccountToken: false
   resources:
@@ -162,7 +162,7 @@ speedtest:
 
 keysgenerator:
   image: ghcr.io/abcdesktopio/keysgenerator
-  tag: 4.4
+  tag: 4.5
   jwtdesktoppayloadkeylength: 2048
   jwtdesktopsigningkeylength: 2048
   jwtusersigningkeylength: 2048
@@ -173,8 +173,8 @@ nodeSelector: {}
 
 versionConfigJson: |
   {
-      "ABCDESKTOP_VERSION": "4.4",
-      "ABCDESKTOP_APPLICATIONS_LIST_URL": "https://raw.githubusercontent.com/abcdesktopio/images/refs/heads/main/appLists/appList.4.4.json"
+      "ABCDESKTOP_VERSION": "4.5",
+      "ABCDESKTOP_APPLICATIONS_LIST_URL": "https://raw.githubusercontent.com/abcdesktopio/images/refs/heads/main/appLists/appList.4.5.json"
   }
 
 od_config: |
@@ -316,9 +316,10 @@ od_config: |
     # CONTROLLERS SECTION #
     #
     controllers: { 'ManagerController': { 'permitip': [ '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] },
-                  'StoreController':   { 'wrapped_key': {} },
-                  'ComposerController' : { 'requestsallowed' : { 'getdesktopdescription': False } },
-                  'DesktopController' :  { 'requestsallowed' : { 'dns': False }, 'permitip': [  '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] } } 
+                   'AccountingController': { 'apikey': [ 'demo' ], 'permitip': [  '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] },
+                   'StoreController':   { 'wrapped_key': {} },
+                   'ComposerController' : { 'requestsallowed' : { 'getdesktopdescription': False } },
+                   'DesktopController' :  { 'requestsallowed' : { 'dns': False }, 'permitip': [  '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fd00::/8', '169.254.0.0/16', '127.0.0.0/8' ] } } 
     # END OF CONTROLLERS SECTION #
 
     ### AUTH SECTION ###
@@ -414,10 +415,11 @@ od_config: |
       'explicit': {
         'show_domains': True,
         'providers'   : { 
-      'planet': { 
-        'config_ref': 'ldapconfig',  
-        'enabled': True } 
-      }
+          'planet': { 
+            'config_ref': 'ldapconfig',  
+            'enabled': True 
+          } 
+        }
       },
       'implicit': {
         'providers'   : {
@@ -444,35 +446,32 @@ od_config: |
 
     # Note serviceaccount is optional
     ldapconfig : {
-            'planet': {
-                    'default'       : True,
-                    'ldap_timeout'  : 15,
-                    'ldap_protocol' : 'ldap',
-                    'ldap_basedn'   : 'ou=people,dc=planetexpress,dc=com',
-                    'servers'       : [ 'openldap' ],
-                    'secure'        : False,
-                    'serviceaccount': { 'login': 'cn=admin,dc=planetexpress,dc=com', 'password': 'GoodNewsEveryone' },
-                    'policies': {
-                            'acls': None,
-                            'rules' : {
+      'planet': {
+        'default': True,
+        'ldap_timeout': 15,
+        'ldap_protocol': 'ldap',
+        'ldap_basedn': 'ou=people,dc=planetexpress,dc=com',
+        'servers': [ 'openldap' ],
+        'secure': False,
+        'serviceaccount': { 'login': 'cn=admin,dc=planetexpress,dc=com', 'password': 'GoodNewsEveryone' },
+        'policies': {
+          'acls': None,
+          'rules' : {
             'rule-dummy' : {
               'conditions' : [ {'boolean':True, 'expected':True } ],
-                                            'expected' : True,
-                                            'label':'labeltrue'
+              'expected' : True,
+              'label':'labeltrue'
             },
-                                    'rule-ship': {
-                                            'conditions' : [ { 'memberOf': 'cn=ship_crew,ou=people,dc=planetexpress,dc=com',   'expected' : True  } ],
-                                            'expected' : True,
-                                            'label':'shipcrew'
-                                    },
-                                    'rule-test': {
-                                            'conditions' : [ { 'memberOf': 'cn=admin_staff,ou=people,dc=planetexpress,dc=com', 'expected' : True  } ],
-                                            'expected' : True,
-                                            'label': 'adminstaff'
-                                    }
-                            }
-                    } } }
-
+            'rule-ship': {
+              'conditions' : [ { 'memberOf': 'cn=ship_crew,ou=people,dc=planetexpress,dc=com',   'expected' : True  } ],
+              'expected' : True,
+              'label':'shipcrew'
+            },
+            'rule-test': {
+              'conditions' : [ { 'memberOf': 'cn=admin_staff,ou=people,dc=planetexpress,dc=com', 'expected' : True  } ],
+              'expected' : True,
+              'label': 'adminstaff' } } } } }
+    
     # For external provider only 
     # OAuthLib params
     # source https://oauthlib.readthedocs.io/en/latest/oauth2/security.html
@@ -630,9 +629,17 @@ od_config: |
         'description': 'default: up to 4 CPU cores and 8Gi',
         'runtimeClassName': None,
         'resources':{
-          'requests':{'memory':"576Mi",'cpu':"220m"},
+          'requests':{'memory':"615Mi",'cpu':"600m"},
           'limits':  {'memory':"8Gi",'cpu':"4000m"}
-        }
+        },
+        # if you need to set resouce values for each container
+        # 'containers': {
+        #  'init':      { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"300m"  }} },
+        #  'graphical': { 'resources': { 'requests':{'memory':"256Mi", 'cpu':"200m"}, 'limits':  {'memory':"4Gi",   'cpu':"1000m" }} },
+        #  'sound':     { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"400m"  }} },
+        #  'filer':     { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"300m"  }} },
+        #  'printer':   { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"300m"  }} }
+        # }
       },
       'bronze':{
         'nodeSelector':None,
@@ -731,7 +738,7 @@ od_config: |
       # graphical is the main abcdesktop container 
       # include x11 service 
       'graphical' : {
-        'image': { 'default': 'ghcr.io/abcdesktopio/oc.user.ubuntu.sudo.24.04:4.4' },
+        'image': { 'default': 'ghcr.io/abcdesktopio/oc.user.ubuntu.sudo.24.04:4.5' },
         'volumes': [ 'sudoers', 'x11socket', 'tmp', 'run', 'log', 'rundbus', 'runuser', 'shm' ],
         'imagePullPolicy': 'Always',
         'enable': True,
@@ -778,7 +785,7 @@ od_config: |
       # printer is a cupsd service 
       'printer' : { 
         'volumes': [ 'tmp' ],
-        'image': 'ghcr.io/abcdesktopio/oc.cupsd:4.4',
+        'image': 'ghcr.io/abcdesktopio/oc.cupsd:4.5',
         'imagePullPolicy': 'IfNotPresent',
         'enable': False,
         'tcpport': 681,
@@ -796,8 +803,8 @@ od_config: |
       # container filer
       # filer provide upload and download files features
       'filer' : { 
-        'volumes': [ 'tmp', 'home', 'log' ],
-        'image': 'ghcr.io/abcdesktopio/oc.filer:4.4',
+        'volumes': [ 'extrausers', 'tmp', 'home', 'log' ],
+        'image': 'ghcr.io/abcdesktopio/oc.filer:4.5',
         'imagePullPolicy':  'IfNotPresent',
         'enable': True,
         'tcpport': 29783,
@@ -806,8 +813,8 @@ od_config: |
       # container sound
       # sound is a pulseaudio service instance
       'sound': { 
-        'volumes': [ 'tmp', 'home', 'log', 'shm' ],
-        'image': 'ghcr.io/abcdesktopio/oc.pulseaudio:4.4',
+        'volumes': [ 'extrausers', 'tmp', 'home', 'log', 'shm' ],
+        'image': 'ghcr.io/abcdesktopio/oc.pulseaudio:4.5',
         'imagePullPolicy': 'Always',
         'enable': True,
         'tcpport': 29788,
@@ -821,7 +828,7 @@ od_config: |
       # if you disable sudo command into to your user pods, and remove 'sudoers' volume
       #
       'init': { 
-        'volumes': [ 'sudoers', 'tmp', 'home' ],
+        'volumes': [ 'sudoers', 'extrausers', 'tmp', 'home' ],
         'image': 'busybox',
         'enable': True,
         'imagePullPolicy': 'IfNotPresent',
@@ -831,12 +838,12 @@ od_config: |
           'sh', 
           '-c',
           'echo "$LOGNAME ALL=(ALL:ALL) ALL" > /etc/sudoers.d/$LOGNAME && \
-          chmod 440 /etc/sudoers.d/* && \
-          chown 0:0 /etc/sudoers.d/* && \
-          chmod 755 /etc/sudoers.d && \ 
-          chown 0:0 /etc/sudoers.d && \
-          chmod 750 ~ && \
-          chown {{ uidNumber }}:{{ gidNumber }} ~' ] 
+           chmod 440 /etc/sudoers.d/* && \
+           chown 0:0 /etc/sudoers.d/* && \
+           chmod 755 /etc/sudoers.d && \ 
+           chown 0:0 /etc/sudoers.d && \
+           chmod 750 ~ && \
+           chown {{ uidNumber }}:{{ gidNumber }} ~' ] 
       },
       #
       # application can run as ephemeral_container or as pod_application
@@ -846,7 +853,7 @@ od_config: |
       'ephemeral_container': {
         'enable': True,
         'imagePullPolicy': 'IfNotPresent',
-        'volumes': [ 'sudoers', 'x11socket', 'tmp', 'run', 'log', 'rundbus', 'runuser', 'shm' ],
+        'volumes': [ 'sudoers', 'extrausers', 'x11socket', 'tmp', 'run', 'log', 'rundbus', 'runuser', 'shm' ],
         'acl':  { 'permit': [ 'all' ] },
         'securityContext': { 
             'supplementalGroups': [ '{{ supplementalGroups }}' ],
@@ -859,7 +866,7 @@ od_config: |
       'pod_application' : {
         'enable': True,
         'imagePullPolicy': 'IfNotPresent',
-        'volumes': [ 'sudoers', 'tmp', 'run', 'log', 'rundbus', 'runuser' ],
+        'volumes': [ 'sudoers', 'extrausers', 'tmp', 'run', 'log', 'rundbus', 'runuser' ],
         # 'imagePullSecrets': [ { 'name': name_of_secret } ]
         'securityContext': {
             'supplementalGroups': [ '{{ supplementalGroups }}' ] ,
@@ -1052,11 +1059,11 @@ od_config: |
 
 
     #
-    # desktop default generic user
+    # desktop default generic user like guest
     #
-    # if abcdesktop can't get uid number or gid number
-    # we MUST create a posix account 
-    # user when anonymous is selected or if the OpenID provider does give this information
+    # if auth manager can't get uid number or gid number
+    # This is a default posix account 
+    # when anonymous user is selected or if the OpenID provider doesn't provide this information
     #
     # balloon is the default generic user name.
     desktop.username : 'balloon'
@@ -1066,7 +1073,10 @@ od_config: |
     desktop.groupid : 4096
     # default home directory of desktop.username
     desktop.userhomedirectory : '/home/balloon'
+    # default password if provider is implicit or external
+    desktop.userpasswd : 'lmdpocpetit'
     # END OF DESKTOP OPTIONS
+
 
 
     # 
@@ -1308,10 +1318,6 @@ od_config: |
           'cherrypy' : {
             'handlers': [ 'stderr', 'stdout',  'trace' ],
             'level': 'ERROR',
-          },		
-          'pymongo': {		
-            'handlers': [ 'stderr', 'stdout',  'trace' ],		
-            'level': 'ERROR',		
           }
         },
         'root': {

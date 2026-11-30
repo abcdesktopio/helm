@@ -15,5 +15,5 @@ spec:
 {{- if .Values.router.nodePort }}
     nodePort: {{ .Values.router.nodePort }}
 {{- end }}
-    targetPort: 80
+    targetPort: 8000
     name: http

@@ -38,6 +38,11 @@ spec:
       - name : pyos
         imagePullPolicy: Always
         image: {{ .Values.pyos.image }}:{{ .Values.pyos.tag }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 2048
+          runAsNonRoot: true
+          runAsUser: 2048
         volumeMounts:
           - name: jwtsigningkeys
             mountPath: "/config.signing"
@@ -116,6 +121,8 @@ spec:
                 key: MONGODB_URL
           - name: OAUTHLIB_RELAX_TOKEN_SCOPE
             value: "1"
+      securityContext:
+        fsGroup: 2048
       volumes:
         - name: jwtusersigningkeys
           secret:

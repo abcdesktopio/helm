@@ -30,10 +30,18 @@ spec:
           requests:
             cpu: {{ .Values.speedtest.resources.requests.cpu }}
             memory: {{ .Values.speedtest.resources.requests.memory }}
+        imagePullPolicy: Always
         image: {{ .Values.speedtest.image }}:{{ .Values.speedtest.tag }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
         ports:
           - containerPort: 8080
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      securityContext:
+        fsGroup: 1000

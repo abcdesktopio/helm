@@ -28,19 +28,24 @@ spec:
       - name: nginx
         imagePullPolicy: Always
         image: {{ .Values.website.image }}:{{ .Values.website.tag }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 101
+          runAsNonRoot: true
+          runAsUser: 101
         ports:
-          - containerPort: 80
+          - containerPort: 8000
             name: http
         livenessProbe:
           httpGet:
             path: /
-            port: 80
+            port: 8000
           failureThreshold: 1
           periodSeconds: 10
         startupProbe:
           httpGet:
             path: /
-            port: 80
+            port: 8000
           failureThreshold: 5
           periodSeconds: 5
         resources:
@@ -50,6 +55,8 @@ spec:
           requests:
             cpu: {{ .Values.website.resources.requests.cpu }}
             memory: {{ .Values.website.resources.requests.memory }}
+      securityContext:
+        fsGroup: 101
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

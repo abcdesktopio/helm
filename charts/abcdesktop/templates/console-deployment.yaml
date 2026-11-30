@@ -26,8 +26,13 @@ spec:
       - name: console
         imagePullPolicy: Always
         image: {{ .Values.console.image }}:{{ .Values.console.tag }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsGroup: 101
+          runAsNonRoot: true
+          runAsUser: 101
         ports:
-          - containerPort: 80
+          - containerPort: 8000
         env:
           - name: POD_NAMESPACE
             valueFrom:
@@ -45,6 +50,8 @@ spec:
             mountPath: /usr/share/nginx/html/config/versionConfig.json
             subPath: versionConfig.json
             readOnly: true
+      securityContext:
+        fsGroup: 101
       volumes:
         - name: version-config-volume
           configMap:

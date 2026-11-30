@@ -12,3 +12,4 @@ spec:
   - protocol: TCP
     port: 80
     name: http
+    targetPort: 8000
