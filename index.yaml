@@ -6,6 +6,27 @@ entries:
         fingerprint: 0x351794CC
         url: http://keyserver1.pgp.com/vkd/DownloadKey.event?keyid=0xD765E44E351794CC
     apiVersion: v2
+    appVersion: 4.5.1
+    created: "2026-11-30T15:23:49.947648191Z"
+    description: ABCDesktop helm chart
+    digest: b944aeec02eeb60b01360d0d19782681e8193213de4b77d0384bac42f98a8ca4
+    icon: https://www.abcdesktop.io/img/abcdesktop.svg
+    keywords:
+    - abcdesktop
+    - vdi
+    - desktop
+    - kubernetes
+    kubeVersion: '>=1.28.0-0'
+    name: abcdesktop
+    type: application
+    urls:
+    - https://github.com/abcdesktopio/helm/releases/download/abcdesktop-4.5.1/abcdesktop-4.5.1.tgz
+    version: 4.5.1
+  - annotations:
+      artifacthub.io/signKey: |
+        fingerprint: 0x351794CC
+        url: http://keyserver1.pgp.com/vkd/DownloadKey.event?keyid=0xD765E44E351794CC
+    apiVersion: v2
     appVersion: "4.5"
     created: "2026-11-30T15:12:49.126122636Z"
     description: ABCDesktop helm chart
@@ -505,4 +526,4 @@ entries:
     urls:
     - https://abcdesktopio.github.io/helm/abcdesktop-4.0.0.tgz
     version: 4.0.0
-generated: "2026-11-30T15:12:49.126307484Z"
+generated: "2026-11-30T15:23:49.947812789Z"
