@@ -12,7 +12,7 @@ REMOTE_REPO_URL ?= https://abcdesktopio.github.io/helm/
 CHART_NAME ?= abcdesktop
 
 LOCAL_CHART ?= ./charts/abcdesktop
-CHART_VERSION ?= $(shell sed -n 's/^version: //p' $(LOCAL_CHART)/Chart.yaml)
+CHART_VERSION := $(shell sed -n 's/^version: //p' $(LOCAL_CHART)/Chart.yaml)
 CHART_PACKAGE ?= ./$(CHART_NAME)-$(CHART_VERSION).tgz
 
 VALUES ?= -f ./tests/values.yaml
@@ -46,6 +46,8 @@ help:
 	@echo "  make uninstall-local       Uninstall and delete namespace"
 	@echo "  make install-package       Package and install the local chart artifact"
 	@echo "  make uninstall-package     Uninstall and delete namespace"
+	@echo ""
+	@echo "  make release VERSION=x.y.z Bump chart version in Chart.yaml and READMEs"
 	@echo ""
 	@echo "  make check-images          Check that the chart images are available"
 	@echo ""
@@ -135,6 +137,16 @@ uninstall-package:
 .PHONY: lint
 lint:
 	helm lint $(LOCAL_CHART)
+
+# Bump the chart version (Chart.yaml version + appVersion) and the README
+# references to the previous version. Usage: make release VERSION=4.5.2
+.PHONY: release
+release:
+	@test -n "$(VERSION)" || { echo "usage: make release VERSION=x.y.z"; exit 1; }
+	sed -i 's/^version: .*/version: $(VERSION)/; s/^appVersion: .*/appVersion: "$(VERSION)"/' $(LOCAL_CHART)/Chart.yaml
+	sed -i 's/$(CHART_VERSION)/$(VERSION)/g' README.md $(LOCAL_CHART)/README.md
+	helm lint $(LOCAL_CHART)
+	@echo "Chart prepared for release $(VERSION). Review with git diff, then commit and push to main."
 
 .PHONY: template
 template:
