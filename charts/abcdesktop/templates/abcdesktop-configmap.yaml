@@ -5,4 +5,4 @@ metadata:
   namespace: {{ .Release.Namespace }}
 data:
   "od.config": |
-{{ .Values.od_config . | indent 4  }}
+{{ .Values.od_config | indent 4  }}
