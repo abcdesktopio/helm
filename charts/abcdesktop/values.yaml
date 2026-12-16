@@ -167,6 +167,17 @@ keysgenerator:
   jwtdesktopsigningkeylength: 2048
   jwtusersigningkeylength: 2048
 
+cleaner:
+  enabled: false
+  image: docker.io/library/busybox
+  tag: latest
+  imagePullPolicy: Always
+  pyos_addr: pyos.abcdesktop.svc.cluster.local
+  pyos_port: '8000'
+  expirein: '900'
+  forceLogoff: 'false'
+  api_key: ""
+
 # nodeSelector:
 #    disktype: ssd
 nodeSelector: {}
