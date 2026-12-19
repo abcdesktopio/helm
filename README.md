@@ -26,7 +26,7 @@ When install your helm installation process is ready, you need to forward the po
 ```
 LOCAL_PORT=30443
 NAMESPACE=abcdesktop
-kubectl port-forward $(kubectl get pods -l run=router-od -o jsonpath={.items..metadata.name} -n ${NAMESPACE} ) --address 0.0.0.0 "${LOCAL_PORT}:80" -n ${NAMESPACE}
+kubectl port-forward service/http-router  "${LOCAL_PORT}:80" -n ${NAMESPACE}
 ```
 
 Open your web browser
