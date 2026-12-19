@@ -73,6 +73,9 @@ The following table contains the helm parameters:
 | `mongo.persistence.storageClass`      | Storage class for persistent volume       | `""`                                        |
 | `mongo.persistence.size`              | Persistent volume size                    | `8Gi`                                       |
 | `mongo.persistence.mountPath`         | Mount path in container                   | `/data/db`                                  |
+| `mongo.existingSecret`                | (OPTIONAL) Disables automatic secret creation | `""`                                    |
+| `mongo.password`                      | (OPTIONAL) MongoDB user password          | `""`                                        |
+| `mongo.rootPassword`                  | (OPTIONAL) MongoDB root password          | `""`                                        |
 | `website.image`                       | Docker image for the website (nginx)      | `ghcr.io/abcdesktopio/oc.nginx`             |
 | `website.tag`                         | Docker image tag                          | `4.5`                                       |
 | `website.replicaCount`                | Number of replicas                        | `1`                                         |
@@ -286,6 +289,23 @@ generate **new random passwords on every render** — even if a Secret with
 different values already exists live in the cluster. This can lead to a
 mismatch between the rendered Secret and the credentials MongoDB was actually
 initialized with.
+
+#### Additional Secret Creation Methods
+
+To better support GitOps pipelines, starting with version X.Y.Z, two additional
+options for secret creation have been added. These options are mutually exclusive
+and if both are set will result in helm rendering errors.
+1. External secret creation:
+  - Set `mongo.externalSecret` to `true`
+  - Create the `secret-mongodb` manually or via external tooling. The secret **MUST**
+    be named exactly `secret-mongodb`. Details of the secret's contents can be found in
+    `templates/mongo-secret.yaml`
+2. Static secret creation from values.yaml
+  - Set both `mongo.password` and `mongo.rootPassword` in `values.yaml`
+  - This will render the provided passwords into the secret.
+
+**NOTE:** The same password rotation procedure is required for these new
+options as detailed below.
 
 **Recommendations:**
 
