@@ -1,0 +1,47 @@
+{{ if .Values.cleaner.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: abcdesktop-cleaner
+spec:
+  schedule: "*/5 * * * *"
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 60
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            name: abcdesktop-cleaner
+            netpol/pyos: 'true'
+            netpol/dns: 'true'
+        spec:
+          containers:
+          - name: abcdesktop-cleaner
+            image: {{ .Values.cleaner.image }}:{{ .Values.cleaner.tag }}
+            imagePullPolicy: {{ .Values.cleaner.imagePullPolicy }}
+            args:
+            - /bin/sh
+            - -c
+            {{- if .Values.cleaner.api_key}}
+            - 'wget -q -t 3 -O- --header="X-API-Key: ${API_KEY}" "http://${PYOS_ADDR}:${PYOS_PORT}/API/manager/garbagecollector?expirein=${EXPIREIN}&force=${FORCE}"'
+            {{- else }}
+            - 'wget -q -t 3 -O- "http://${PYOS_ADDR}:${PYOS_PORT}/API/manager/garbagecollector?expirein=${EXPIREIN}&force=${FORCE}"'
+            {{- end }}
+            env:
+            - name: PYOS_ADDR
+              value: {{ .Values.cleaner.pyos_addr }}
+            - name: PYOS_PORT
+              value: {{ .Values.cleaner.pyos_port }}
+            - name: EXPIREIN
+              value: {{ .Values.cleaner.expirein }}
+            - name: FORCE
+              value: {{ .Values.cleaner.forceLogoff }}
+            {{- if .Values.cleaner.api_key }}
+            - name: API_KEY
+              value: {{ .Values.cleaner.api_key }}
+            {{- end }}
+          restartPolicy: OnFailure
+          dnsPolicy: ClusterFirst
+{{ end }}

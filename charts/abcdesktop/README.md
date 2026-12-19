@@ -125,6 +125,15 @@ The following table contains the helm parameters:
 | `speedtest.resources.limits.memory`   | Memory limit                              | `128Mi`                                     |
 | `speedtest.resources.requests.cpu`    | CPU request                               | `0.1`                                       |
 | `speedtest.resources.requests.memory` | Memory request                            | `32Mi`                                      |
+| `cleaner.enabled`                     | Enables the session GC job                | `false`                                     |
+| `cleaner.image`                       | Docker image for the cleaner              | `docker.io/library/busybox`                 |
+| `cleaner.tag`                         | Docker image tag                          | `latest`                                    |
+| `cleaner.imagePullPolicy`             | Docker image pull policy                  | `Always`                                    |
+| `cleaner.pyos_addr`                   | Address of the pyos service               | `pyos.abcdesktop.svc.cluster.local`         |
+| `cleaner.pyos_port`                   | Port of the pyos service                  | `8000`                                      |
+| `cleaner.expirein`                    | Seconds the session should be idle for before terminating | `900` (15min)               |
+| `cleaner.forceLogoff`                 | Remove active sessions if `true`          | `false`                                     |
+| `cleaner.api_key`                     | If set adds the `X-API-Key` header for authentication | `""`                            |
 | `nodeSelector` | Node selector | {} |
 | `versionConfigJson`                   | Version information served to the console | see `versionConfigJson` in values.yaml      |
 | `od_config`                           | configuration file for abcdesktop         | `od_config` block in values.yaml (override with `--set-file od_config=od.config`) |
